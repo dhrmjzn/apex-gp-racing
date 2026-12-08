@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX GP — Motorsport &amp; Browser Car Racing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand" data-nav="home">
+        <span class="brand-mark">A</span>
+        <span class="brand-text">APEX<span>GP</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#home" class="nav-link active" data-nav="home">Home</a>
+        <a href="#race" class="nav-link" data-nav="race">Race Arena</a>
+        <a href="#garage" class="nav-link" data-nav="garage">Garage</a>
+        <a href="#tracks" class="nav-link" data-nav="tracks">Circuits</a>
+        <a href="#leaderboard" class="nav-link" data-nav="leaderboard">Standings</a>
+      </nav>
+      <div class="nav-actions">
+        <button id="audioToggleBtn" class="btn-icon" title="Toggle Engine Audio" aria-label="Toggle Engine Audio">
+          <span class="audio-icon" id="audioIcon">🔊</span>
+        </button>
+        <button class="btn btn-primary btn-sm" id="quickRaceBtn">Start Race</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+      <div class="hero-bg-grid"></div>
+      <div class="hero-glow"></div>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="badge-live">
+            <span class="pulse-dot"></span>
+            2026 WORLD CHAMPIONSHIP SERIES
+          </div>
+          <h1>BUILT FOR THE <span class="accent-gradient">APEX.</span><br />RACE RIGHT NOW.</h1>
+          <p class="hero-sub">
+            Experience precision top-down motorsport physics directly in your browser. Choose from four hyper-tuned machines, master three iconic circuits, and chase pole position against adaptive AI rivals.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-primary btn-lg" id="heroPlayBtn">
+              Launch Race Arena
+              <span class="arrow">→</span>
+            </button>
+            <a href="#garage" class="btn btn-outline btn-lg">Inspect Garage</a>
+          </div>
+          <div class="hero-metrics">
+            <div class="metric">
+              <span class="metric-val">4</span>
+              <span class="metric-label">Hypercars</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val">3</span>
+              <span class="metric-label">GP Circuits</span>
+            </div>
+            <div class="metric">
+              <span class="metric-val">60 FPS</span>
+              <span class="metric-label">Drift &amp; Nitro Physics</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Animated Telemetry Preview Card -->
+        <div class="hero-card">
+          <div class="card-header">
+            <span class="mono-tag">LIVE TELEMETRY // ACTIVE SETUP</span>
+            <span class="status-pill" id="heroCarBadge">Valkyrie GT-R</span>
+          </div>
+          <div class="preview-canvas-wrap">
+            <canvas id="heroPreviewCanvas" width="520" height="300"></canvas>
+          </div>
+          <div class="telemetry-strip">
+            <div class="tele-item">
+              <span class="tele-lbl">TRACK</span>
+              <span class="tele-val" id="heroTrackName">Neon Harbor</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-lbl">BEST LAP</span>
+              <span class="tele-val mono" id="heroBestLap">--:--.--</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-lbl">TOP SPEED</span>
+              <span class="tele-val mono" id="heroTopSpeed">338 KM/H</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Playable Race Arena Section -->
+    <section id="race" class="section race-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">INTERACTIVE CIRCUIT SIMULATOR</span>
+            <h2>Race Arena</h2>
+          </div>
+          <div class="race-controls-bar">
+            <div class="select-group">
+              <label for="trackSelect">Circuit</label>
+              <select id="trackSelect" class="ui-select"></select>
+            </div>
+            <div class="select-group">
+              <label for="carSelect">Car</label>
+              <select id="carSelect" class="ui-select"></select>
+            </div>
+            <div class="select-group">
+              <label for="lapsSelect">Laps</label>
+              <select id="lapsSelect" class="ui-select">
+                <option value="2">2 Laps (Sprint)</option>
+                <option value="3" selected>3 Laps (Grand Prix)</option>
+                <option value="5">5 Laps (Endurance)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="startRaceBtn">Start Grid</button>
+          </div>
+        </div>
+
+        <!-- Race Viewport -->
+        <div class="arena-shell" id="arenaShell">
+          <canvas id="raceCanvas" width="1160" height="640"></canvas>
+
+          <!-- Top-Left Race Standings & Lap HUD -->
+          <div class="hud-top-left" id="hudTopLeft">
+            <div class="hud-box hud-pos">
+              <span class="hud-lbl">POS</span>
+              <span class="hud-big" id="hudPosition">1<small>/4</small></span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-lbl">LAP</span>
+              <span class="hud-val" id="hudLap">1 / 3</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-lbl">TIME</span>
+              <span class="hud-val mono" id="hudLapTime">00:00.00</span>
+            </div>
+            <div class="hud-box">
+              <span class="hud-lbl">BEST</span>
+              <span class="hud-val mono" id="hudBestTime">--:--.--</span>
+            </div>
+          </div>
+
+          <!-- Top-Right Action & Live Tower -->
+          <div class="hud-top-right">
+            <div class="hud-standings" id="hudStandings"></div>
+            <div class="hud-btn-row">
+              <button class="btn-hud" id="pauseBtn" title="Pause (P)">Pause</button>
+              <button class="btn-hud" id="restartBtn" title="Restart Race (R)">Restart</button>
+              <button class="btn-hud" id="fullscreenBtn" title="Fullscreen">⛶</button>
+            </div>
+          </div>
+
+          <!-- Bottom-Left Minimap -->
+          <div class="hud-bottom-left">
+            <canvas id="minimapCanvas" width="164" height="116"></canvas>
+          </div>
+
+          <!-- Bottom-Right Speedometer & Nitro -->
+          <div class="hud-bottom-right">
+            <div class="nitro-meter">
+              <div class="nitro-head">
+                <span>NITRO</span>
+                <span class="mono" id="hudNitroPct">100%</span>
+              </div>
+              <div class="nitro-bar-track">
+                <div class="nitro-bar-fill" id="hudNitroBar"></div>
+              </div>
+            </div>
+            <div class="speedo-box">
+              <span class="speedo-num mono" id="hudSpeed">0</span>
+              <span class="speedo-unit">KM/H</span>
+              <span class="gear-pill" id="hudGear">N</span>
+            </div>
+          </div>
+
+          <!-- Pre-Race / Pause / Finish Overlay -->
+          <div class="arena-overlay" id="arenaOverlay">
+            <div class="overlay-card" id="overlayCard">
+              <span class="mono-tag" id="overlayKicker">GRID READY</span>
+              <h3 id="overlayTitle">Neon Harbor GP</h3>
+              <p id="overlayDesc">Use <strong>W A S D</strong> or <strong>Arrow Keys</strong> to steer &amp; accelerate. Hold <strong>Space</strong> for Nitro boost and <strong>Shift</strong> to handbrake drift.</p>
+              <div class="overlay-results" id="overlayResults"></div>
+              <div class="overlay-actions">
+                <button class="btn btn-primary btn-lg" id="overlayStartBtn">Lights Out &amp; Race</button>
+                <button class="btn btn-outline" id="overlayResumeBtn" hidden>Resume</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Start Lights Banner -->
+          <div class="lights-overlay" id="lightsOverlay" hidden>
+            <div class="lights-gantry">
+              <span class="light-bulb" id="light1"></span>
+              <span class="light-bulb" id="light2"></span>
+              <span class="light-bulb" id="light3"></span>
+            </div>
+            <div class="lights-text" id="lightsText">READY</div>
+          </div>
+
+          <!-- Touch Controls (visible on touch/narrow viewports) -->
+          <div class="touch-controls" id="touchControls">
+            <div class="touch-pad">
+              <button class="touch-btn" data-key="left">◀</button>
+              <button class="touch-btn" data-key="right">▶</button>
+            </div>
+            <div class="touch-pad">
+              <button class="touch-btn touch-nitro" data-key="nitro">NITRO</button>
+              <button class="touch-btn" data-key="brake">BRK</button>
+              <button class="touch-btn touch-gas" data-key="up">GAS</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-legend">
+          <span><kbd>W</kbd>/<kbd>↑</kbd> Throttle</span>
+          <span><kbd>S</kbd>/<kbd>↓</kbd> Brake / Reverse</span>
+          <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Steer</span>
+          <span><kbd>Space</kbd> Nitro Boost</span>
+          <span><kbd>Shift</kbd> Drift</span>
+          <span><kbd>P</kbd> Pause</span>
+          <span><kbd>R</kbd> Restart</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Garage Section -->
+    <section id="garage" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">CONSTRUCTORS &amp; TUNING</span>
+            <h2>The Garage</h2>
+          </div>
+          <p class="section-desc">Select your chassis, customize its racing livery, and inspect performance telemetry before hitting the grid.</p>
+        </div>
+        <div class="garage-grid" id="garageGrid"></div>
+      </div>
+    </section>
+
+    <!-- Circuits Section -->
+    <section id="tracks" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">2026 CALENDAR</span>
+            <h2>Official Circuits</h2>
+          </div>
+          <p class="section-desc">Three distinct tracks ranging from tight neon street hairpins to sweeping high-speed desert corners.</p>
+        </div>
+        <div class="tracks-grid" id="tracksGrid"></div>
+      </div>
+    </section>
+
+    <!-- Leaderboard / Records Section -->
+    <section id="leaderboard" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-kicker">HALL OF RECORDS</span>
+            <h2>Circuit Standings &amp; Best Laps</h2>
+          </div>
+          <button class="btn btn-outline btn-sm" id="resetRecordsBtn">Reset Local Records</button>
+        </div>
+        <div class="records-wrap" id="recordsWrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="brand">
+        <span class="brand-mark">A</span>
+        <span class="brand-text">APEX<span>GP</span></span>
+      </div>
+      <p class="footer-note">Built with HTML5 Canvas, Web Audio Synthesis &amp; Custom Spline Physics. All lap records save locally in your browser.</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
