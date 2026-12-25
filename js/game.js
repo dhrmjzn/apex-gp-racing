@@ -39,6 +39,7 @@ class RaceGame {
         e.preventDefault();
       }
 
+      if (e.repeat) return;
       if (code === 'KeyP' || code === 'Escape') {
         if (this.state === 'racing') this.pause();
         else if (this.state === 'paused') this.resume();
@@ -51,6 +52,17 @@ class RaceGame {
 
     window.addEventListener('keyup', (e) => {
       this.keys[e.code] = false;
+    });
+
+    // Key-up and touch-end events may go to another window after focus changes.
+    const suspend = () => {
+      this.keys = {};
+      this.touchKeys = {};
+      if (this.state === 'racing') this.pause();
+    };
+    window.addEventListener('blur', suspend);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) suspend();
     });
   }
 

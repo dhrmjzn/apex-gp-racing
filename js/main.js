@@ -416,6 +416,7 @@
     };
     btn.addEventListener('touchstart', (e) => set(true, e), { passive: false });
     btn.addEventListener('touchend', (e) => set(false, e), { passive: false });
+    btn.addEventListener('touchcancel', () => game.setTouchKey(key, false));
     btn.addEventListener('mousedown', (e) => set(true, e));
     btn.addEventListener('mouseup', (e) => set(false, e));
     btn.addEventListener('mouseleave', () => game.setTouchKey(key, false));
